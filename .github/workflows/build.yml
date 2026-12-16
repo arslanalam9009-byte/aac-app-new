@@ -17,6 +17,7 @@ jobs:
           $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;35.0.0" || true
           mkdir -p $SDK/build-tools/38.0.0rc1
           cp -r $SDK/build-tools/35.0.0/* $SDK/build-tools/38.0.0rc1/ || true
+          chmod +x $SDK/build-tools/38.0.0rc1/* || true
           echo y | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
