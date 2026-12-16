@@ -14,10 +14,13 @@ jobs:
         run: |
           echo y | buildozer -v android debug || true
           SDK=/github/home/.buildozer/android/platform/android-sdk
-          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;35.0.0" || true
+          mkdir -p /tmp/bt && cd /tmp/bt
+          curl -L -o bt.zip https://dl.google.com/android/repository/build-tools_r35-linux.zip
+          unzip -q bt.zip
           mkdir -p $SDK/build-tools/38.0.0rc1
-          cp -r $SDK/build-tools/35.0.0/* $SDK/build-tools/38.0.0rc1/ || true
+          cp -a android-14/* $SDK/build-tools/38.0.0rc1/ || cp -a */* $SDK/build-tools/38.0.0rc1/ || true
           chmod +x $SDK/build-tools/38.0.0rc1/* || true
+          cd /github/workspace/aac-app-new
           echo y | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
