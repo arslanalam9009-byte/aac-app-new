@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build APK
         run: |
-          find /home /usr /opt -type f -name "*.py" -exec sed -i 's/38.0.0rc1/35.0.0/g' {} + || true
+          find /home /usr /opt /github -type f -name "*.py" -exec sed -i 's/38.0.0rc1/35.0.0/g' {} + || true
+          echo y | buildozer -v android debug || true
+          find /home /usr /opt /github -type f -name "*.py" -exec sed -i 's/38.0.0rc1/35.0.0/g' {} + || true
           echo y | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
