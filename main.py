@@ -32,4 +32,4 @@ def main(page: ft.Page):
         ft.ElevatedButton("STATUS", width=300, height=60, on_click=open_status),
     )
 
-ft.app(main)
+ft.run(main)
