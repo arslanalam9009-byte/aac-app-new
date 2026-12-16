@@ -1,6 +1,20 @@
 import flet as ft
 import webbrowser
 import random
+import os
+
+# Login yaad rakhne ke liye ek choti file
+LOGIN_FILE = "login.txt"
+
+def is_logged_in():
+    try:
+        if os.path.exists(LOGIN_FILE):
+            with open(LOGIN_FILE, "r") as f:
+                if f.read().strip() == "yes":
+                    return True
+    except:
+        pass
+    return False
 
 def main(page: ft.Page):
     page.title = "AAC"
@@ -8,12 +22,20 @@ def main(page: ft.Page):
     page.bgcolor = "white"
 
     def do_login(e):
-        page.client_storage.set("logged_in", "yes")
-        page.client_storage.set("my_name", name_field.value if name_field.value else "Arslan")
+        # File me YES likh diya - ab dobara login nahi mangega
+        try:
+            with open(LOGIN_FILE, "w") as f:
+                f.write("yes")
+        except:
+            pass
         show_chats()
 
     def do_logout(e):
-        page.client_storage.remove("logged_in")
+        try:
+            if os.path.exists(LOGIN_FILE):
+                os.remove(LOGIN_FILE)
+        except:
+            pass
         show_login()
 
     name_field = ft.TextField(label="Apna Naam", width=340)
@@ -105,11 +127,11 @@ def main(page: ft.Page):
         )
         page.update()
 
-    if page.client_storage.get("logged_in") == "yes":
+    # App khulte hi check - file me YES hai to seedha Chats
+    if is_logged_in():
         show_chats()
     else:
         show_login()
 
-# YE LINE BADLI HAI - pehle ft.app tha, ab ft.run hai
 if __name__ == "__main__":
     ft.run(main)
