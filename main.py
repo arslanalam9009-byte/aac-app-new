@@ -7,9 +7,7 @@ def main(page: ft.Page):
     page.padding = 0
     page.bgcolor = "white"
 
-    # --- LOGIN EK BAAR YAAD RAKHNE KE LIYE ---
     def do_login(e):
-        # Number aur Naam save kar liya - ab dobara nahi mangega
         page.client_storage.set("logged_in", "yes")
         page.client_storage.set("my_name", name_field.value if name_field.value else "Arslan")
         show_chats()
@@ -107,10 +105,11 @@ def main(page: ft.Page):
         )
         page.update()
 
-    # --- APP KHULTE HI CHECK KARO - PEHLE SE LOGIN HAI KYA? ---
     if page.client_storage.get("logged_in") == "yes":
-        show_chats()  # Pehle se login hai to seedha Chats kholo
+        show_chats()
     else:
-        show_login()  # Nahi hai to pehli baar Login mangoo
+        show_login()
 
-ft.app(target=main)
+# YE LINE BADLI HAI - pehle ft.app tha, ab ft.run hai
+if __name__ == "__main__":
+    ft.run(main)
