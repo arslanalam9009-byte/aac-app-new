@@ -10,6 +10,8 @@ orientation = portrait
 fullscreen = 0
 android.api = 33
 android.build_tools_version = 33.0.2
+p4a.fork = kivy
+p4a.branch = 2024.01.21
 
 android.minapi = 21
 android.ndk = 25b
