@@ -1,12 +1,24 @@
 import flet as ft
+import webbrowser
 import random
 import os
 
 LOGIN_FILE = "login.txt"
 CONTACTS_FILE = "contacts.txt"
 
+# TEST KE LIYE - Phonebook jaisa dikhane ke liye
+# Asli APK me yehi jagah se phone ke asli contacts aayenge
+PHONEBOOK_TEST = [
+    ("Waqas", "last seen today at 6:28 PM"),
+    ("Ahmad", "online"),
+    ("Ali", "last seen 2 min ago"),
+    ("Bilal", "online"),
+    ("Usman", "last seen yesterday"),
+    ("Hamza", "online"),
+]
+
 def load_contacts():
-    contacts = [("Waqas", "last seen today at 6:28 PM"), ("Ahmad", "online")]
+    contacts = []
     try:
         if os.path.exists(CONTACTS_FILE):
             with open(CONTACTS_FILE, "r") as f:
@@ -15,6 +27,8 @@ def load_contacts():
                         n, s = line.strip().split("|", 1)
                         contacts.append((n, s))
     except: pass
+    if not contacts:
+        contacts = [("Waqas", "last seen today at 6:28 PM"), ("Ahmad", "online")]
     return contacts
 
 def is_logged_in():
@@ -48,6 +62,7 @@ def main(page: ft.Page):
     def show_login():
         page.clean()
         page.add(ft.Column([
+            ft.Container(height=40),
             ft.Text("AAC App", size=30, weight=ft.FontWeight.BOLD, color="black"),
             ft.Text("WhatsApp jaisa App", color="black"),
             num_field, name_field,
@@ -55,17 +70,28 @@ def main(page: ft.Page):
         ], alignment=ft.MainAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
         page.update()
 
+    # --- CALL - AUDIO + VIDEO DONO THEEK ---
     def open_call(video):
         room = f"aac-{random.randint(1000,9999)}"
         url = f"https://meet.jit.si/{room}"
         if not video:
             url += "#config.startWithVideoMuted=true"
-        page.launch_url(url)
+        webbrowser.open(url)
 
-    # --- NAYA CONTACT ADD KARNE WALA ---
+    # --- PHONEBOOK SYNC - TEST WALA ---
+    def sync_phonebook(e):
+        # Test me saare number ek saath save kar do
+        try:
+            with open(CONTACTS_FILE, "w") as f:
+                for n, s in PHONEBOOK_TEST:
+                    f.write(f"{n}|{s}\n")
+        except: pass
+        page.show_snack_bar(ft.SnackBar(ft.Text("Phonebook Sync ho gaya - 6 contacts aa gaye")))
+        show_home(0)
+
     def show_add_contact():
         page.clean()
-        new_name = ft.TextField(label="Naam likho - jaise Waqas", width=340, color="black")
+        new_name = ft.TextField(label="Naam likho", width=340, color="black")
         new_num = ft.TextField(label="Number likho", width=340, color="black")
         def save_contact(e):
             if new_name.value.strip() != "":
@@ -75,29 +101,30 @@ def main(page: ft.Page):
                 except: pass
             show_home(0)
         page.add(ft.Column([
+            ft.Container(height=40),
             ft.Text("Naya Contact Add Karo", size=22, weight=ft.FontWeight.BOLD, color="black"),
             ft.Text("Phonebook se naam likho", color="grey"),
             new_name, new_num,
             ft.Button("Save Karo", width=340, on_click=save_contact),
+            ft.Button("Phonebook Sync (Test) - Saare Number Ek Saath", width=340, on_click=sync_phonebook),
             ft.TextButton("Wapas", on_click=lambda e: show_home(0)),
         ], alignment=ft.MainAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
         page.update()
 
     def show_home(tab=0):
         page.clean()
-        # UPAR KHALI JAGAH - taaki Header status bar ke neeche aaye
         top_space = ft.Container(height=30, bgcolor="green")
         header = ft.Container(
             content=ft.Row([
                 ft.Text("AAC", size=22, weight=ft.FontWeight.BOLD, color="white"),
                 ft.Row([
+                    ft.IconButton(icon=ft.Icons.SYNC, icon_color="white", tooltip="Phonebook Sync", on_click=sync_phonebook),
                     ft.IconButton(icon=ft.Icons.PERSON_ADD, icon_color="white", on_click=lambda e: show_add_contact()),
                     ft.TextButton("Logout", on_click=do_logout, style=ft.ButtonStyle(color="white")),
                 ], spacing=0),
             ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
             bgcolor="green", padding=10,
         )
-
         contacts = load_contacts()
         if tab == 0:
             body_controls = []
@@ -110,6 +137,8 @@ def main(page: ft.Page):
                         on_click=lambda e, name=n: show_chat(name),
                     )
                 )
+            # Phonebook Sync wala button Chats me bhi
+            body_controls.append(ft.TextButton("Phonebook Sync Karo - Saare Number Lao", on_click=sync_phonebook))
             body = ft.Column(body_controls, scroll=ft.ScrollMode.AUTO, expand=True)
         elif tab == 1:
             body = ft.Column([
@@ -128,9 +157,8 @@ def main(page: ft.Page):
                     title=ft.Text("Ahmad", color="black", weight=ft.FontWeight.BOLD),
                     subtitle=ft.Text("Audio Call - Kal", color="grey"),
                     trailing=ft.IconButton(icon=ft.Icons.CALL, on_click=lambda e: open_call(False))),
+                ft.TextButton("Phonebook Sync Karo", on_click=sync_phonebook),
             ], expand=True)
-
-        # NEECHE WALA - AB BILKUL NEECHE CHIPKEGA
         bottom = ft.Container(
             content=ft.Row([
                 ft.TextButton("Chats", on_click=lambda e: show_home(0)),
@@ -139,7 +167,6 @@ def main(page: ft.Page):
             ], alignment=ft.MainAxisAlignment.SPACE_AROUND),
             bgcolor="#F0F0F0", padding=10,
         )
-
         page.add(ft.Column([top_space, header, body, bottom], expand=True, spacing=0))
         page.update()
 
@@ -147,19 +174,14 @@ def main(page: ft.Page):
         page.clean()
         msg_field = ft.TextField(hint_text="Message likho...", expand=True, color="black")
         msgs = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True)
-
         def send_msg(e):
             if msg_field.value.strip() != "":
                 msgs.controls.append(ft.Row([ft.Container(content=ft.Text(msg_field.value, color="white"), bgcolor="#005C4B", padding=10, border_radius=10)], alignment=ft.MainAxisAlignment.END))
                 msg_field.value = ""
                 page.update()
-
         def send_voice(e):
-            # Voice dabane se ab Voice wala dabba aayega
             msgs.controls.append(ft.Row([ft.Container(content=ft.Row([ft.Icon(ft.Icons.MIC, color="white"), ft.Text("Voice Message 0:05", color="white")]), bgcolor="#005C4B", padding=10, border_radius=10)], alignment=ft.MainAxisAlignment.END))
             page.update()
-            page.show_snack_bar(ft.SnackBar(ft.Text("Voice Record wala - agle step me asli awaz aayegi")))
-
         top_space = ft.Container(height=30, bgcolor="green")
         header = ft.Container(
             content=ft.Row([
