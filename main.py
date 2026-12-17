@@ -6,8 +6,6 @@ import os
 LOGIN_FILE = "login.txt"
 CONTACTS_FILE = "contacts.txt"
 
-# TEST KE LIYE - Phonebook jaisa dikhane ke liye
-# Asli APK me yehi jagah se phone ke asli contacts aayenge
 PHONEBOOK_TEST = [
     ("Waqas", "last seen today at 6:28 PM"),
     ("Ahmad", "online"),
@@ -70,23 +68,23 @@ def main(page: ft.Page):
         ], alignment=ft.MainAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
         page.update()
 
-    # --- CALL - AUDIO + VIDEO DONO THEEK ---
+    # --- CALL - AB SAHI WALA open_url ---
     def open_call(video):
         room = f"aac-{random.randint(1000,9999)}"
         url = f"https://meet.jit.si/{room}"
         if not video:
             url += "#config.startWithVideoMuted=true"
-        webbrowser.open(url)
+        try:
+            page.open_url(url)
+        except:
+            webbrowser.open(url)
 
-    # --- PHONEBOOK SYNC - TEST WALA ---
     def sync_phonebook(e):
-        # Test me saare number ek saath save kar do
         try:
             with open(CONTACTS_FILE, "w") as f:
                 for n, s in PHONEBOOK_TEST:
                     f.write(f"{n}|{s}\n")
         except: pass
-        page.show_snack_bar(ft.SnackBar(ft.Text("Phonebook Sync ho gaya - 6 contacts aa gaye")))
         show_home(0)
 
     def show_add_contact():
@@ -106,7 +104,7 @@ def main(page: ft.Page):
             ft.Text("Phonebook se naam likho", color="grey"),
             new_name, new_num,
             ft.Button("Save Karo", width=340, on_click=save_contact),
-            ft.Button("Phonebook Sync (Test) - Saare Number Ek Saath", width=340, on_click=sync_phonebook),
+            ft.Button("Phonebook Sync (Test)", width=340, on_click=sync_phonebook),
             ft.TextButton("Wapas", on_click=lambda e: show_home(0)),
         ], alignment=ft.MainAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
         page.update()
@@ -118,7 +116,7 @@ def main(page: ft.Page):
             content=ft.Row([
                 ft.Text("AAC", size=22, weight=ft.FontWeight.BOLD, color="white"),
                 ft.Row([
-                    ft.IconButton(icon=ft.Icons.SYNC, icon_color="white", tooltip="Phonebook Sync", on_click=sync_phonebook),
+                    ft.IconButton(icon=ft.Icons.SYNC, icon_color="white", on_click=sync_phonebook),
                     ft.IconButton(icon=ft.Icons.PERSON_ADD, icon_color="white", on_click=lambda e: show_add_contact()),
                     ft.TextButton("Logout", on_click=do_logout, style=ft.ButtonStyle(color="white")),
                 ], spacing=0),
@@ -137,8 +135,7 @@ def main(page: ft.Page):
                         on_click=lambda e, name=n: show_chat(name),
                     )
                 )
-            # Phonebook Sync wala button Chats me bhi
-            body_controls.append(ft.TextButton("Phonebook Sync Karo - Saare Number Lao", on_click=sync_phonebook))
+            # Neeche wala Sync HATA DIYA - ab sirf upar wala 1 hi hai
             body = ft.Column(body_controls, scroll=ft.ScrollMode.AUTO, expand=True)
         elif tab == 1:
             body = ft.Column([
@@ -157,7 +154,6 @@ def main(page: ft.Page):
                     title=ft.Text("Ahmad", color="black", weight=ft.FontWeight.BOLD),
                     subtitle=ft.Text("Audio Call - Kal", color="grey"),
                     trailing=ft.IconButton(icon=ft.Icons.CALL, on_click=lambda e: open_call(False))),
-                ft.TextButton("Phonebook Sync Karo", on_click=sync_phonebook),
             ], expand=True)
         bottom = ft.Container(
             content=ft.Row([
@@ -179,8 +175,9 @@ def main(page: ft.Page):
                 msgs.controls.append(ft.Row([ft.Container(content=ft.Text(msg_field.value, color="white"), bgcolor="#005C4B", padding=10, border_radius=10)], alignment=ft.MainAxisAlignment.END))
                 msg_field.value = ""
                 page.update()
+        # VOICE - AB SEND JAISA HI KAAM KAREGA
         def send_voice(e):
-            msgs.controls.append(ft.Row([ft.Container(content=ft.Row([ft.Icon(ft.Icons.MIC, color="white"), ft.Text("Voice Message 0:05", color="white")]), bgcolor="#005C4B", padding=10, border_radius=10)], alignment=ft.MainAxisAlignment.END))
+            msgs.controls.append(ft.Row([ft.Container(content=ft.Row([ft.Icon(ft.Icons.MIC, color="white"), ft.Text("Voice Message 0:05", color="white")], spacing=5), bgcolor="#005C4B", padding=10, border_radius=10)], alignment=ft.MainAxisAlignment.END))
             page.update()
         top_space = ft.Container(height=30, bgcolor="green")
         header = ft.Container(
