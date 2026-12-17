@@ -45,12 +45,12 @@ def main(page: ft.Page):
         ], alignment=ft.MainAxisAlignment.CENTER, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
         page.update()
 
-    def bottom_nav(selected):
+    def bottom_nav():
         return ft.Container(
             content=ft.Row([
-                ft.TextButton("💬 Chats", on_click=lambda e: show_home(0)),
-                ft.TextButton("🟢 Status", on_click=lambda e: show_home(1)),
-                ft.TextButton("📞 Calls", on_click=lambda e: show_home(2)),
+                ft.TextButton("Chats", on_click=lambda e: show_home(0)),
+                ft.TextButton("Status", on_click=lambda e: show_home(1)),
+                ft.TextButton("Calls", on_click=lambda e: show_home(2)),
             ], alignment=ft.MainAxisAlignment.SPACE_AROUND),
             bgcolor="#F0F0F0", padding=10,
         )
@@ -77,7 +77,7 @@ def main(page: ft.Page):
             ])
         elif tab == 1:
             body = ft.Column([
-                ft.Text("  Status", size=18, weight=ft.FontWeight.BOLD, color="black"),
+                ft.Text("Status", size=18, weight=ft.FontWeight.BOLD, color="black"),
                 ft.ListTile(leading=ft.CircleAvatar(content=ft.Text("W", color="white"), bgcolor="green"),
                     title=ft.Text("Waqas", color="black", weight=ft.FontWeight.BOLD),
                     subtitle=ft.Text("2 min pehle", color="grey")),
@@ -96,10 +96,9 @@ def main(page: ft.Page):
                     subtitle=ft.Text("Audio Call - Kal", color="grey"),
                     trailing=ft.IconButton(icon=ft.Icons.CALL, on_click=lambda e: webbrowser.open(f"https://meet.jit.si/aac-{random.randint(1000,9999)}"))),
             ])
-        page.add(ft.Column([header, body, bottom_nav(tab)], expand=True))
+        page.add(ft.Column([header, body, bottom_nav()], expand=True))
         page.update()
 
-    # --- YE WALI CHAT THEEK KI HAI ---
     def show_chat(name):
         page.clean()
         msg_field = ft.TextField(hint_text="Message likho...", expand=True, color="black")
@@ -123,7 +122,7 @@ def main(page: ft.Page):
         def call_audio(e):
             webbrowser.open(f"https://meet.jit.si/aac-{random.randint(1000,9999)}#config.startWithVideoMuted=true")
 
-        # Header - Ab sab kuch screen ke andar hai
+        # HEADER - Ab padding sirf number se di hai, only nahi hai
         header = ft.Container(
             content=ft.Row([
                 ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color="white", on_click=lambda e: show_home(0)),
@@ -132,10 +131,9 @@ def main(page: ft.Page):
                 ft.IconButton(icon=ft.Icons.VIDEOCAM, icon_color="white", on_click=call_video),
                 ft.IconButton(icon=ft.Icons.CALL, icon_color="white", on_click=call_audio),
             ], spacing=0, tight=True),
-            bgcolor="green", padding=ft.padding.only(top=35, bottom=8, left=5, right=5),
+            bgcolor="green", padding=10,
         )
 
-        # Neeche wala Message box
         bottom = ft.Container(
             content=ft.Row([
                 msg_field,
